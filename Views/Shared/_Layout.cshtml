@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - EMS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root {
+            --primary: #1a1f36;
+            --accent: #4f6ef7;
+            --accent-light: #e8ecff;
+            --success: #0d9f6e;
+            --danger: #e53e3e;
+            --sidebar-width: 240px;
+            --topbar-height: 60px;
+        }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f6fb; margin: 0; }
+
+        /* TOP BAR */
+        .topbar {
+            height: var(--topbar-height);
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            gap: 1rem;
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }
+        .topbar-brand {
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-decoration: none;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .topbar-brand:hover { color: #c7d2ff; text-decoration: none; }
+        .topbar-brand .brand-icon {
+            width: 32px; height: 32px; background: var(--accent);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+        }
+        .topbar-spacer { flex: 1; }
+        .topbar-user {
+            color: #c7d2ff;
+            font-size: 0.875rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .topbar-user .user-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-weight: 700; font-size: 0.85rem;
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 0.35rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            transition: background 0.2s;
+            display: flex; align-items: center; gap: 0.4rem;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.22); color: #fff; }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-top: var(--topbar-height);
+            padding: 2rem;
+            min-height: calc(100vh - var(--topbar-height));
+        }
+
+        /* PAGE HEADER */
+        .page-header {
+            background: #fff;
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+        }
+        .page-title { font-size: 1.3rem; font-weight: 700; color: var(--primary); margin: 0; }
+        .page-subtitle { font-size: 0.8rem; color: #6b7280; margin: 0.15rem 0 0; }
+
+        /* CARDS */
+        .card { border: none; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+        .card-header { background: #fff; border-bottom: 1px solid #f1f3f9; padding: 1rem 1.25rem; border-radius: 12px 12px 0 0 !important; }
+
+        /* TABLES */
+        .table th {
+            background: #f8f9fd;
+            color: #374151;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-top: none;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .table th a { color: #374151; text-decoration: none; display: flex; align-items: center; gap: 0.3rem; }
+        .table th a:hover { color: var(--accent); }
+        .table td { vertical-align: middle; font-size: 0.9rem; color: #374151; }
+        .table-hover tbody tr:hover { background: #f4f6ff; }
+
+        /* BADGES */
+        .badge-active { background: #d1fae5; color: #065f46; border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; }
+        .badge-inactive { background: #fee2e2; color: #991b1b; border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; }
+        .badge-dept { background: var(--accent-light); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; }
+
+        /* FORMS */
+        .form-card { background: #fff; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 4px rgba(0,0,0,0.07); max-width: 680px; }
+        .form-label { font-weight: 600; font-size: 0.875rem; color: #374151; margin-bottom: 0.35rem; }
+        .form-control, .form-select { border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 0.55rem 0.85rem; font-size: 0.9rem; transition: border-color 0.2s, box-shadow 0.2s; }
+        .form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,110,247,0.15); }
+        .form-control.is-invalid { border-color: var(--danger); }
+        .invalid-feedback { font-size: 0.8rem; }
+
+        /* BUTTONS */
+        .btn-primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+        .btn-primary:hover { background: #3d5be0; border-color: #3d5be0; }
+        .btn-outline-secondary { border-color: #d1d5db; color: #6b7280; font-weight: 600; }
+        .btn-sm { font-size: 0.78rem; padding: 0.3rem 0.7rem; }
+
+        /* SEARCH BAR */
+        .search-group { display: flex; gap: 0.5rem; align-items: center; }
+        .search-input { border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 0.45rem 0.85rem; font-size: 0.875rem; width: 260px; }
+        .search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,110,247,0.12); }
+
+        /* ALERTS */
+        .alert { border-radius: 10px; border: none; font-size: 0.9rem; }
+        .alert-success { background: #d1fae5; color: #065f46; }
+        .alert-danger { background: #fee2e2; color: #991b1b; }
+
+        /* LOGIN PAGE */
+        .login-wrapper {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1f36 0%, #2d3561 60%, #1a1f36 100%);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .login-logo {
+            width: 56px; height: 56px; background: var(--accent);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; color: #fff; margin: 0 auto 1.25rem;
+        }
+
+        /* DETAIL PAGE */
+        .detail-row { display: flex; padding: 0.75rem 0; border-bottom: 1px solid #f1f3f9; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; width: 160px; flex-shrink: 0; }
+        .detail-value { color: #1f2937; font-size: 0.9rem; }
+
+        /* PAGINATION */
+        .pagination .page-link { color: var(--accent); border-radius: 6px; margin: 0 2px; border-color: #e5e7eb; }
+        .pagination .page-item.active .page-link { background: var(--accent); border-color: var(--accent); }
+
+        /* SORT ICON */
+        .sort-icon { font-size: 0.7rem; opacity: 0.5; }
+        .sort-active .sort-icon { opacity: 1; color: var(--accent); }
+
+        @@media (max-width: 768px) {
+            .main-content { padding: 1rem; }
+            .search-input { width: 100%; }
+            .page-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    @{
+        var isLoginPage = ViewContext.RouteData.Values["action"]?.ToString() == "Login" &&
+                          ViewContext.RouteData.Values["controller"]?.ToString() == "Account";
+        var currentUser = Context.Session.GetString("Username");
+    }
+
+    @if (!isLoginPage)
+    {
+        <div class="topbar">
+            <a class="topbar-brand" asp-controller="Employee" asp-action="Index">
+                <div class="brand-icon"><i class="bi bi-people-fill"></i></div>
+                EMS Portal
+            </a>
+            <div class="topbar-spacer"></div>
+            @if (!string.IsNullOrEmpty(currentUser))
+            {
+                <div class="topbar-user">
+                    <div class="user-avatar">@currentUser[0].ToString().ToUpper()</div>
+                    <span class="d-none d-sm-inline">@currentUser</span>
+                </div>
+                <a class="btn-logout" asp-controller="Account" asp-action="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="d-none d-sm-inline">Logout</span>
+                </a>
+            }
+        </div>
+        <div class="main-content">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @RenderBody()
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,173 @@
+@model EmployeeManagementSystem.ViewModels.EmployeeIndexViewModel
+@using X.PagedList.Mvc.Core
+@using X.PagedList
+
+@{
+    ViewData["Title"] = "Employees";
+    string sortCol = Model.SortColumn;
+    string sortOrd = Model.SortOrder;
+
+    string SortIcon(string col) {
+        if (sortCol == col) return sortOrd == "asc" ? "bi-sort-up" : "bi-sort-down";
+        return "bi-arrow-down-up";
+    }
+    string SortClass(string col) => sortCol == col ? "sort-active" : "";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-people me-2 text-primary"></i>Employees</h1>
+        <p class="page-subtitle">Manage your organization's employee records</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i> Add Employee
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <form method="get" class="search-group flex-grow-1">
+            <input type="hidden" name="sortColumn" value="@sortCol" />
+            <input type="hidden" name="sortOrder" value="@sortOrd" />
+            <i class="bi bi-search text-muted" style="margin-right:-28px;position:relative;z-index:1;left:10px;"></i>
+            <input type="text" name="searchText" value="@Model.SearchText"
+                   class="search-input" style="padding-left:2rem;"
+                   placeholder="Search by name, email or department…" />
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            @if (!string.IsNullOrEmpty(Model.SearchText))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-x"></i> Clear
+                </a>
+            }
+        </form>
+        <span class="text-muted" style="font-size:0.8rem;white-space:nowrap;">
+            @Model.Employees.TotalItemCount record(s)
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>
+                        <a asp-action="Index" asp-route-searchText="@Model.SearchText"
+                           asp-route-sortColumn="Name"
+                           asp-route-sortOrder="@(sortCol == "Name" ? (sortOrd == "asc" ? "desc" : "asc") : "asc")"
+                           class="@SortClass("Name")">
+                            Name <i class="bi @SortIcon("Name") sort-icon"></i>
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index" asp-route-searchText="@Model.SearchText"
+                           asp-route-sortColumn="Email"
+                           asp-route-sortOrder="@(sortCol == "Email" ? (sortOrd == "asc" ? "desc" : "asc") : "asc")"
+                           class="@SortClass("Email")">
+                            Email <i class="bi @SortIcon("Email") sort-icon"></i>
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index" asp-route-searchText="@Model.SearchText"
+                           asp-route-sortColumn="Department"
+                           asp-route-sortOrder="@(sortCol == "Department" ? (sortOrd == "asc" ? "desc" : "asc") : "asc")"
+                           class="@SortClass("Department")">
+                            Department <i class="bi @SortIcon("Department") sort-icon"></i>
+                        </a>
+                    </th>
+                    <th>Gender</th>
+                    <th>
+                        <a asp-action="Index" asp-route-searchText="@Model.SearchText"
+                           asp-route-sortColumn="DateOfJoining"
+                           asp-route-sortOrder="@(sortCol == "DateOfJoining" ? (sortOrd == "asc" ? "desc" : "asc") : "asc")"
+                           class="@SortClass("DateOfJoining")">
+                            Date of Joining <i class="bi @SortIcon("DateOfJoining") sort-icon"></i>
+                        </a>
+                    </th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Employees.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:0.5rem;"></i>
+                            No employees found.
+                            @if (!string.IsNullOrEmpty(Model.SearchText))
+                            {
+                                <span>Try a different search term.</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model.Employees)
+                {
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:0.6rem;">
+                                <div style="width:32px;height:32px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0;">
+                                    @item.Name[0].ToString().ToUpper()
+                                </div>
+                                <span class="fw-600">@item.Name</span>
+                            </div>
+                        </td>
+                        <td class="text-muted">@item.Email</td>
+                        <td><span class="badge-dept">@item.Department</span></td>
+                        <td>@item.Gender</td>
+                        <td>@item.DateOfJoining.ToString("MMM dd, yyyy")</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge-active"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge-inactive"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Inactive</span>
+                            }
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="d-flex gap-1 justify-content-end">
+                                <a asp-action="Details" asp-route-id="@item.Id"
+                                   class="btn btn-outline-secondary btn-sm" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.Id"
+                                   class="btn btn-outline-secondary btn-sm" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id"
+                                   class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Employees.PageCount > 1)
+    {
+        <div class="card-footer bg-white d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <span class="text-muted" style="font-size:0.8rem;">
+                Showing @Model.Employees.FirstItemOnPage–@Model.Employees.LastItemOnPage
+                of @Model.Employees.TotalItemCount
+            </span>
+            @Html.PagedListPager(Model.Employees,
+                page => Url.Action("Index", new {
+                    page,
+                    searchText = Model.SearchText,
+                    sortColumn = Model.SortColumn,
+                    sortOrder = Model.SortOrder
+                }),
+               new X.PagedList.Mvc.Core.PagedListRenderOptions
+               {
+                   LiElementClasses = new[] { "page-item" },
+                   PageClasses = new[] { "page-link" },
+                   UlElementClasses = new[] { "pagination mb-0" }
+               }),
+        </div>
+    }
+</div>

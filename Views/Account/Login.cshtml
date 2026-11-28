@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="login-logo">
+            <i class="bi bi-people-fill"></i>
+        </div>
+        <h4 class="text-center fw-bold mb-1" style="color:#1a1f36;">Employee Management System</h4>
+        <p class="text-center text-muted mb-4" style="font-size:0.875rem;">Sign in to your account</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger py-2">
+                <i class="bi bi-exclamation-circle me-2"></i>@ViewBag.Error
+            </div>
+        }
+
+        <form method="post" asp-action="Login" asp-controller="Account">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0" style="border:1.5px solid #e5e7eb;border-right:none;border-radius:8px 0 0 8px;">
+                        <i class="bi bi-person text-muted"></i>
+                    </span>
+                    <input type="text" name="username" class="form-control border-start-0"
+                           style="border:1.5px solid #e5e7eb;border-left:none;border-radius:0 8px 8px 0;"
+                           placeholder="Enter username" autocomplete="username" />
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0" style="border:1.5px solid #e5e7eb;border-right:none;border-radius:8px 0 0 8px;">
+                        <i class="bi bi-lock text-muted"></i>
+                    </span>
+                    <input type="password" name="password" class="form-control border-start-0"
+                           style="border:1.5px solid #e5e7eb;border-left:none;border-radius:0 8px 8px 0;"
+                           placeholder="Enter password" autocomplete="current-password" />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2" style="border-radius:8px;font-weight:700;font-size:0.95rem;">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </button>
+        </form>
+
+        <p class="text-center text-muted mt-4 mb-0" style="font-size:0.78rem;">
+            Default credentials: <strong>admin</strong> / <strong>admin123</strong>
+        </p>
+    </div>
+</div>

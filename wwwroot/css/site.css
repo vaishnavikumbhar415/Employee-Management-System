@@ -1,0 +1,18 @@
+/* site.css - global overrides */
+html { font-size: 14px; }
+
+@media (min-width: 768px) {
+  html { font-size: 16px; }
+}
+
+/* Remove focus outline artifacts */
+.btn:focus { box-shadow: none; }
+
+/* Table action buttons alignment */
+.table td { vertical-align: middle; }
+
+/* Form switch sizing */
+.form-check-input[type=checkbox] { cursor: pointer; }
+
+/* Ensure validation messages show red */
+.field-validation-error { color: #dc3545; font-size: 0.8rem; }

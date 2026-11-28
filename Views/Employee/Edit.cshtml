@@ -1,0 +1,90 @@
+@model EmployeeManagementSystem.Models.Employee
+
+@{
+    ViewData["Title"] = "Edit Employee";
+    var departments = new[] { "Engineering", "Human Resources", "Finance", "Marketing", "Operations", "Sales", "IT Support", "Legal" };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Employee</h1>
+        <p class="page-subtitle">Update the details for <strong>@Model.Name</strong></p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to List
+    </a>
+</div>
+
+<div class="form-card">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Department" class="form-label">Department <span class="text-danger">*</span></label>
+                <select asp-for="Department" class="form-select">
+                    <option value="">-- Select Department --</option>
+                    @foreach (var dept in departments)
+                    {
+                        <option value="@dept" selected="@(Model.Department == dept ? "selected" : null)">@dept</option>
+                    }
+                </select>
+                <span asp-validation-for="Department" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DateOfJoining" class="form-label">Date of Joining <span class="text-danger">*</span></label>
+                <input asp-for="DateOfJoining" type="date" class="form-control" />
+                <span asp-validation-for="DateOfJoining" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Gender <span class="text-danger">*</span></label>
+                <div class="d-flex gap-3 mt-1">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="Gender" value="Male" id="genderMale" />
+                        <label class="form-check-label" for="genderMale">Male</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="Gender" value="Female" id="genderFemale" />
+                        <label class="form-check-label" for="genderFemale">Female</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="Gender" value="Other" id="genderOther" />
+                        <label class="form-check-label" for="genderOther">Other</label>
+                    </div>
+                </div>
+                <span asp-validation-for="Gender" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch" style="padding-top:0.5rem;">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" id="isActiveCheck" role="switch" />
+                    <label class="form-check-label fw-600 ms-2" for="isActiveCheck">Active Employee</label>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-check-lg me-1"></i> Update Employee
+            </button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">View Details</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
